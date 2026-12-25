@@ -1,5 +1,5 @@
 #include <M5Cardputer.h>
-#include <string>
+#include <algorithm>
 
 static constexpr int UART_TX_PIN = 1; // Grove G1 white
 static constexpr int UART_RX_PIN = 2; // Grove G2 yellow
@@ -9,7 +9,7 @@ String rxLine;
 
 void sendCommand(const char* command) {
   Serial1.println(command);
-  Serial.printf("[TX] %s\n", command);
+  Serial.printf("[TX] %s\\n", command);
 }
 
 void setup() {
@@ -35,13 +35,13 @@ void loop() {
       M5Cardputer.Keyboard.isPressed()) {
     const auto keys = M5Cardputer.Keyboard.keysState();
 
-    if (keys.word.find(' ') != std::string::npos) {
+    if (std::find(keys.word.begin(), keys.word.end(), ' ') != keys.word.end()) {
       sendCommand("CAPTURE");
       M5Cardputer.Display.println("Capture requested...");
     }
 
-    if (keys.word.find('p') != std::string::npos ||
-        keys.word.find('P') != std::string::npos) {
+    if (std::find(keys.word.begin(), keys.word.end(), 'p') != keys.word.end() ||
+        std::find(keys.word.begin(), keys.word.end(), 'P') != keys.word.end()) {
       sendCommand("PING");
     }
   }
@@ -49,20 +49,20 @@ void loop() {
   while (Serial1.available()) {
     const char c = static_cast<char>(Serial1.read());
 
-    if (c == '\n') {
+    if (c == '\\n') {
       rxLine.trim();
       if (rxLine.length()) {
-        Serial.printf("[RX] %s\n", rxLine.c_str());
+        Serial.printf("[RX] %s\\n", rxLine.c_str());
         M5Cardputer.Display.println(rxLine);
       }
       rxLine = "";
-    } else if (c != '\r' && rxLine.length() < 120) {
+    } else if (c != '\\r' && rxLine.length() < 120) {
       rxLine += c;
     }
   }
 
   while (Serial.available()) {
-    String cmd = Serial.readStringUntil('\n');
+    String cmd = Serial.readStringUntil('\\n');
     cmd.trim();
     if (cmd == "PING" || cmd == "CAPTURE") {
       sendCommand(cmd.c_str());
