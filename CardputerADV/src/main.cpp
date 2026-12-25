@@ -9,7 +9,7 @@ String rxLine;
 
 void sendCommand(const char* command) {
   Serial1.println(command);
-  Serial.printf("[TX] %s\\n", command);
+  Serial.printf("[TX] %s\n", command);
 }
 
 void setup() {
@@ -49,20 +49,20 @@ void loop() {
   while (Serial1.available()) {
     const char c = static_cast<char>(Serial1.read());
 
-    if (c == '\\n') {
+    if (c == '\n') {
       rxLine.trim();
       if (rxLine.length()) {
-        Serial.printf("[RX] %s\\n", rxLine.c_str());
+        Serial.printf("[RX] %s\n", rxLine.c_str());
         M5Cardputer.Display.println(rxLine);
       }
       rxLine = "";
-    } else if (c != '\\r' && rxLine.length() < 120) {
+    } else if (c != '\r' && rxLine.length() < 120) {
       rxLine += c;
     }
   }
 
   while (Serial.available()) {
-    String cmd = Serial.readStringUntil('\\n');
+    String cmd = Serial.readStringUntil('\n');
     cmd.trim();
     if (cmd == "PING" || cmd == "CAPTURE") {
       sendCommand(cmd.c_str());
